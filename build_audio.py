@@ -19,6 +19,7 @@ Optional environment variables:
     RAW_DIR      where the source audio is cached (default: ./raw_audio)
 """
 
+import hashlib
 import json
 import math
 import os
@@ -69,14 +70,15 @@ SWITCHES = [
         "specs": ["65 g bottom-out", "4.0 mm travel", "5-pin", "bump at top"],
         "force": "65 g bottom-out",
         "force_gf": 65,
-        "recording": "TOFU HHKB · 65 g Zealios V2",
+        "recording": "KBDfans 60% Anode · DZ60 · stock 65 g",
         "profile": "A long, drawn-out bump that starts at the very top. Crisp, clean and almost surgically precise.",
-        "note": "HHKB layout",
-        "source_url": "https://youtu.be/PuqvqCdWFjg?t=10",
-        "raw_url": "https://www.youtube.com/watch?v=PuqvqCdWFjg",
-        "raw_file": "PuqvqCdWFjg.m4a",
-        "typing_window": (10.0, 22.0),
-        "single_window": (3.0, 50.0),
+        "note": "stock 65 g",
+        "source_url": "https://youtu.be/QGFylZt0ICk?t=43",
+        "raw_url": "https://www.youtube.com/watch?v=QGFylZt0ICk",
+        "raw_file": "QGFylZt0ICk.m4a",
+        "typing_window": (43.0, 55.0),
+        "single_window": (2.0, 60.0),
+        "highpass": 90,
         "accent": "#b49cff",
     },
     {
@@ -150,6 +152,14 @@ def ensure_raw_files():
             [YT_DLP, "-f", "bestaudio[ext=m4a]/bestaudio", "-o", path, sw["raw_url"]],
             check=True,
         )
+
+
+def file_hash(path):
+    h = hashlib.md5()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:10]
 
 
 def run_ffmpeg(args, **kwargs):
@@ -315,8 +325,9 @@ def main():
         # One consistent chain for every switch: DC/rumble high-pass, exact
         # loudness match, transparent limiter, tiny fades to avoid edge clicks.
         out_mp3 = os.path.join(TYPING_DIR, f"{sw['slug']}.mp3")
+        hp = sw.get("highpass", 65)
         af = (
-            "highpass=f=65,"
+            f"highpass=f={hp},"
             f"volume={gain:.2f}dB,"
             "alimiter=level_in=1:level_out=1:limit=0.89:attack=0.5:release=15:level=disabled,"
             f"afade=t=in:st=0:d=0.04,afade=t=out:st={dur-0.08:.2f}:d=0.08"
@@ -365,9 +376,9 @@ def main():
             "note": sw["note"],
             "source_url": sw["source_url"],
             "accent": sw["accent"],
-            "typing_audio": f"audio/typing/{sw['slug']}.mp3",
+            "typing_audio": f"audio/typing/{sw['slug']}.mp3?v={file_hash(out_mp3)}",
             "typing_duration": round(dur, 2),
-            "key_sprite": f"audio/keys/{sw['slug']}.wav",
+            "key_sprite": f"audio/keys/{sw['slug']}.wav?v={file_hash(out_wav)}",
             "key_hits": n_hits,
             "key_slot_ms": SLOT_MS,
             "waveform": bars,
