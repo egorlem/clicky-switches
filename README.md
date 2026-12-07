@@ -1,5 +1,8 @@
 # My Top 4 Tactile Switches
 
+**Live:** https://egorlem.github.io/clicky-switches/  
+**Repo:** https://github.com/egorlem/clicky-switches
+
 A small, self-contained sound-test page: four tactile switches, four real typing
 clips, isolated single-keystroke samples, and a ranking that is actually mine.
 
