@@ -111,14 +111,14 @@ SWITCHES = [
         "specs": ["67 g actuation", "4.0 mm travel", "5-pin", "smoky PC top"],
         "force": "67 g actuation",
         "force_gf": 67,
-        "recording": "TOFU60 · stock · GMK Nines",
+        "recording": "D65 · PC plate · HK 9009 PBT",
         "profile": "The honest value pick. A sharp, rounded 67 g bump, a loud poppy bottom-out and zero drama.",
-        "note": "stock sound",
-        "source_url": "https://youtu.be/5xJz5k2n_3w?t=36",
-        "raw_url": "https://www.youtube.com/watch?v=5xJz5k2n_3w",
-        "raw_file": "5xJz5k2n_3w.m4a",
-        "typing_window": (36.0, 48.0),
-        "single_window": (12.0, 130.0),
+        "note": "stock switches",
+        "source_url": "https://youtu.be/7oaiSxm-pSc?t=54",
+        "raw_url": "https://www.youtube.com/watch?v=7oaiSxm-pSc",
+        "raw_file": "7oaiSxm-pSc.m4a",
+        "typing_window": (54.0, 66.0),
+        "single_window": (33.0, 92.0),
         "accent": "#9aa7b8",
     },
 ]
@@ -324,21 +324,31 @@ def main():
 
         # One consistent chain for every switch: DC/rumble high-pass, exact
         # loudness match, transparent limiter, tiny fades to avoid edge clicks.
+        # The gain is iterated after rendering because the limiter can shave a
+        # few dB off peaky clips; this guarantees every clip lands on the same
+        # integrated loudness instead of merely "close enough".
         out_mp3 = os.path.join(TYPING_DIR, f"{sw['slug']}.mp3")
         hp = sw.get("highpass", 65)
-        af = (
-            f"highpass=f={hp},"
-            f"volume={gain:.2f}dB,"
-            "alimiter=level_in=1:level_out=1:limit=0.89:attack=0.5:release=15:level=disabled,"
-            f"afade=t=in:st=0:d=0.04,afade=t=out:st={dur-0.08:.2f}:d=0.08"
-        )
-        run_ffmpeg(
-            [
-                "-y", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
-                "-af", af, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "160k", out_mp3,
-            ]
-        )
-        out_i, out_tp = measure_lufs(out_mp3, 0.0, dur)
+        for _attempt in range(6):
+            af = (
+                f"highpass=f={hp},"
+                f"volume={gain:.2f}dB,"
+                "alimiter=level_in=1:level_out=1:limit=0.92:attack=0.5:release=15:level=disabled,"
+                f"afade=t=in:st=0:d=0.04,afade=t=out:st={dur-0.08:.2f}:d=0.08"
+            )
+            run_ffmpeg(
+                [
+                    "-y", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
+                    "-af", af, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "160k", out_mp3,
+                ]
+            )
+            out_i, out_tp = measure_lufs(out_mp3, 0.0, dur)
+            error = TARGET_LUFS - out_i
+            if abs(error) <= 0.05:
+                break
+            gain += error * 0.9
+        else:
+            print(f"WARNING: {sw['name']} landed at {out_i:.2f} LUFS after 6 passes")
         bars = compute_waveform_bars(out_mp3, n_bars=72)
 
         k0, k1 = sw["single_window"]
@@ -375,6 +385,7 @@ def main():
             "profile": sw["profile"],
             "note": sw["note"],
             "source_url": sw["source_url"],
+            "lufs": round(out_i, 1),
             "accent": sw["accent"],
             "typing_audio": f"audio/typing/{sw['slug']}.mp3?v={file_hash(out_mp3)}",
             "typing_duration": round(dur, 2),

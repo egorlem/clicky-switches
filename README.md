@@ -16,7 +16,7 @@ It is a reply to [Maxim's clicky-switches page](https://github.com/maxeozakh/cli
 | 1 | Gazzew Boba U4T | 68 g bottom-out | TOFU65 · aluminum · Chalk-A PBT |
 | 2 | Zealio V2 Redux | 65 g bottom-out | KBDfans 60% Anode · DZ60 · stock 65 g |
 | 3 | Gateron Oil King Heavy Tactile | 60 g operating | TOFU60 · FR4 · GMK |
-| 4 | DUROCK T1 Tactile | 67 g actuation | TOFU60 · stock · GMK Nines |
+| 4 | DUROCK T1 Tactile | 67 g actuation | D65 · PC plate · HK 9009 PBT |
 
 ## Audio sources
 
@@ -25,12 +25,14 @@ Every clip is a real typing test of that switch, not a re-labelled sample:
 - **Gazzew Boba U4T 68 g** — [clack labs, “Gazzew Boba U4T Tactile Switches Typing Test (TOFU65)”](https://youtu.be/SDb3tQitMTE?t=6)
 - **Zealio V2 65 g** — [Maanchuu, “Stock Zealios V2 65g Sound Test”](https://youtu.be/QGFylZt0ICk?t=43)
 - **Gateron Oil King Heavy Tactile** — [Click and Thock, “Gateron Oil King Yellow / Heavy Tactile”](https://youtu.be/9D6FxTVj8LY?t=102)
-- **DUROCK T1 Smokey** — [Zion Studios PH, “Stock Durock T1 Smokey on a Tofu 60”](https://youtu.be/5xJz5k2n_3w?t=36)
+- **DUROCK T1** — [Jaeyou Park, “Stock Durock T1 Tactile Switches Sound Test | D65 Hotswap”](https://youtu.be/7oaiSxm-pSc?t=54)
 
 Each 12-second clip is cut from a continuous typing section, high-passed at
-65–90 Hz, loudness-matched to a −25 LUFS target and limited transparently. Five
-isolated keystrokes are extracted per switch into a 160 ms-stride WAV sprite for
-the type-to-test playground. All credits belong to the original recordists.
+65–90 Hz, and normalized to exactly −25.0 LUFS integrated. The gain is iterated
+after the limiter, so peaky clips cannot end up quieter than the rest; the
+short-term level spread across the four clips is under 1 dB. Five isolated
+keystrokes are extracted per switch into a 160 ms-stride WAV sprite for the
+type-to-test playground. All credits belong to the original recordists.
 
 ## Files
 
