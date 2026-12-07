@@ -1,259 +1,165 @@
 #!/usr/bin/env python3
-"""Download switch sound tests via ~/mm/notes/yt2mp3/yt2mp3.py, trim verified
-keyboard-only typing segments, loudness-match them, and extract isolated
-single-keystroke WAV sprites for interactive typing in the browser.
+"""Build the sound assets for "My Top 4 Tactile Switches".
+
+Downloads four verified YouTube typing tests (if the source audio is missing),
+cuts a continuous typing clip out of each, loudness-matches them to -25 LUFS,
+and extracts five isolated single-keystroke WAV sprites for the interactive
+typing playground.
+
+Everything is deliberately kept reproducible: the exact source video, typing
+window and single-key window are part of the SWITCHES table below.
+
+Usage:
+    pip install yt-dlp
+    python3 build_audio.py
+
+Optional environment variables:
+    YT_DLP       path to yt-dlp (default: yt-dlp on PATH)
+    FFMPEG       path to ffmpeg (default: ffmpeg on PATH)
+    RAW_DIR      where the source audio is cached (default: ./raw_audio)
 """
 
 import json
 import math
 import os
 import re
+import shutil
 import struct
 import subprocess
 import wave
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-RAW_DIR = os.environ.get("YT2MP3_RAW_DIR", "/tmp/yt2mp3_raw")
-YT2MP3 = os.path.expanduser("~/mm/notes/yt2mp3/yt2mp3.py")
+RAW_DIR = os.environ.get("RAW_DIR", os.path.join(ROOT, "raw_audio"))
+YT_DLP = os.environ.get("YT_DLP", "yt-dlp")
+FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 TYPING_DIR = os.path.join(ROOT, "audio", "typing")
 KEYS_DIR = os.path.join(ROOT, "audio", "keys")
-VERIFY_DIR = "/tmp/switch_verify"
+VERIFY_DIR = os.environ.get("VERIFY_DIR", "/tmp/tactile_verify")
 
-# All 11 verified full-keyboard recordings & pure-typing windows (no intro music, no speech).
+# Ranked top 4. pos == rank. Every audio source is a real typing test of that
+# exact switch, recorded on the board listed in "recording".
 SWITCHES = [
     {
-        "pos": "1-9",
-        "slug": "1-9-keychron-k-pro-blue",
-        "name": "Keychron K Pro Blue",
-        "brand": "Keychron",
-        "mechanism": "click jacket",
-        "force": "60±10 gf",
-        "force_gf": 60,
-        "pre_travel": "2.0 mm",
-        "total_travel": "4.0 mm",
-        "pins": "3-pin",
-        "recording": "Keychron V1 · OSA PBT",
-        "source_url": "https://www.youtube.com/watch?v=liZp0GJk7jk&t=186s",
-        "raw_url": "https://www.youtube.com/watch?v=liZp0GJk7jk",
-        "raw_file": "Keychron V1 Typing Sound Test.mp3",
-        "typing_window": (186.0, 198.0),
-        "single_window": (181.0, 284.0),
-        "accent": "#3b82f6",
+        "pos": "1",
+        "slug": "1-gazzew-boba-u4t",
+        "name": "Gazzew Boba U4T",
+        "short": "Boba U4T",
+        "brand": "Gazzew",
+        "mechanism": "tactile",
+        "specs": ["68 g bottom-out", "3.2 mm travel", "5-pin", "long pole"],
+        "force": "68 g bottom-out",
+        "force_gf": 68,
+        "recording": "TOFU65 · aluminum · Chalk-A PBT",
+        "profile": "The deep-thock benchmark: a big, round bump, a soft long-pole bottom-out and almost no ping.",
+        "note": "stock sound",
+        "source_url": "https://youtu.be/SDb3tQitMTE?t=6",
+        "raw_url": "https://www.youtube.com/watch?v=SDb3tQitMTE",
+        "raw_file": "SDb3tQitMTE.m4a",
+        "typing_window": (6.0, 18.0),
+        "single_window": (2.0, 31.0),
+        "accent": "#e8c39e",
     },
     {
-        "pos": "3-1",
-        "slug": "3-1-gateron-phantom-blue",
-        "name": "Gateron Phantom Blue",
+        "pos": "2",
+        "slug": "2-zealio-v2-redux",
+        "name": "Zealio V2 Redux",
+        "short": "Zealio V2 Redux",
+        "brand": "Zeal",
+        "mechanism": "tactile",
+        "specs": ["65 g bottom-out", "4.0 mm travel", "5-pin", "bump at top"],
+        "force": "65 g bottom-out",
+        "force_gf": 65,
+        "recording": "TOFU HHKB · 65 g Zealios V2",
+        "profile": "A long, drawn-out bump that starts at the very top. Crisp, clean and almost surgically precise.",
+        "note": "HHKB layout",
+        "source_url": "https://youtu.be/PuqvqCdWFjg?t=10",
+        "raw_url": "https://www.youtube.com/watch?v=PuqvqCdWFjg",
+        "raw_file": "PuqvqCdWFjg.m4a",
+        "typing_window": (10.0, 22.0),
+        "single_window": (3.0, 50.0),
+        "accent": "#b49cff",
+    },
+    {
+        "pos": "3",
+        "slug": "3-gateron-oil-king-heavy-tactile",
+        "name": "Gateron Oil King Heavy Tactile",
+        "short": "Oil King Heavy Tactile",
         "brand": "Gateron",
-        "mechanism": "click jacket",
-        "force": "60±15 gf",
+        "mechanism": "tactile",
+        "specs": ["60 g operating", "3.4 mm travel", "20 mm spring", "5-pin"],
+        "force": "60 g operating",
         "force_gf": 60,
-        "pre_travel": "2.3 mm",
-        "total_travel": "4.0 mm",
-        "pins": "3-pin",
-        "recording": "Keychron Q3 (modded)",
-        "source_url": "https://www.youtube.com/watch?v=GEu-316ZFYM&t=60s",
-        "raw_url": "https://www.youtube.com/watch?v=GEu-316ZFYM",
-        "raw_file": "Keychron Q3 + Gateron Phantom Blue Sound Test.mp3",
-        "typing_window": (60.0, 72.0),
-        "single_window": (28.0, 102.0),
-        "accent": "#2563eb",
+        "recording": "TOFU60 · FR4 · GMK",
+        "profile": "Twenty millimetres of spring under a snappy, factory-lubed bump. Heavy on paper, effortless in a sentence.",
+        "note": "factory lube",
+        "source_url": "https://youtu.be/9D6FxTVj8LY?t=102",
+        "raw_url": "https://www.youtube.com/watch?v=9D6FxTVj8LY",
+        "raw_file": "9D6FxTVj8LY.m4a",
+        "typing_window": (102.0, 114.0),
+        "single_window": (101.0, 127.0),
+        "accent": "#eab308",
     },
     {
-        "pos": "5-8",
-        "slug": "5-8-gateron-g-pro-3-blue",
-        "name": "Gateron G Pro 3.0 Blue",
-        "brand": "Gateron",
-        "mechanism": "click jacket",
-        "force": "60±15 gf",
-        "force_gf": 60,
-        "pre_travel": "2.3 mm",
-        "total_travel": "4.0 mm",
-        "pins": "3-pin",
-        "recording": "Keychron K8 TKL · PBT",
-        "source_url": "https://youtu.be/f8yBByudQKk?t=98",
-        "raw_url": "https://youtu.be/f8yBByudQKk",
-        "raw_file": "Keychron K8 TKL Sound Test with Gateron G Pro Blue 3.0 Clicky Switches.mp3",
-        "typing_window": (98.0, 110.0),
-        "single_window": (139.0, 150.5),
-        "accent": "#0284c7",
-    },
-    {
-        "pos": "7-2",
-        "slug": "7-2-kailh-box-white",
-        "name": "Kailh Box White",
-        "brand": "Kailh",
-        "mechanism": "click bar",
-        "force": "45±15 gf",
-        "force_gf": 45,
-        "pre_travel": "1.8 mm",
-        "total_travel": "3.6 mm",
-        "pins": "3-pin",
-        "recording": "Tofu60 · Brass · GMK",
-        "source_url": "https://youtu.be/hlCjITJI02Q?t=72",
-        "raw_url": "https://youtu.be/hlCjITJI02Q",
-        "raw_file": "The Ultimate KAILH BOX WHITE Sound Test ｜ Light and Crisp!.mp3",
-        "typing_window": (72.0, 84.0),
-        "single_window": (70.0, 110.0),
-        "accent": "#d4d4d8",
-    },
-    {
-        "pos": "7-8",
-        "slug": "7-8-kailh-white-owl",
-        "name": "Kailh White Owl",
-        "brand": "Kailh",
-        "mechanism": "click bar",
-        "force": "46±20 gf",
-        "force_gf": 46,
-        "pre_travel": "1.8 mm",
-        "total_travel": "3.6 mm",
-        "pins": "5-pin",
-        "recording": "Tofu60 · FR4 · GMK",
-        "source_url": "https://youtu.be/AFeuUqVhHvc?t=95",
-        "raw_url": "https://youtu.be/AFeuUqVhHvc",
-        "raw_file": "Kailh White Owl Sound Test with GMK, MT3 and SA Keycaps.mp3",
-        "typing_window": (95.0, 107.0),
-        "single_window": (121.5, 129.5),
-        "accent": "#e4e4e7",
-    },
-    {
-        "pos": "8-8",
-        "slug": "8-8-kailh-box-v2-white",
-        "name": "Kailh Box V2 White",
-        "brand": "Kailh",
-        "mechanism": "click bar",
-        "force": "45±15 gf",
-        "force_gf": 45,
-        "pre_travel": "1.8 mm",
-        "total_travel": "3.6 mm",
-        "pins": "5-pin",
-        "recording": "Tofu60 · FR4 · GMK",
-        "source_url": "https://youtu.be/2a5kL-XRa4s?t=95",
-        "raw_url": "https://youtu.be/2a5kL-XRa4s",
-        "raw_file": "Kailh BOX White V2 Sound Test with GMK, MT3 and SA Keycaps ｜ Perfect!.mp3",
-        "typing_window": (95.0, 107.0),
-        "single_window": (121.5, 129.5),
-        "accent": "#f4f4f5",
-    },
-    {
-        "pos": "8-9",
-        "slug": "8-9-kailh-box-pale-blue",
-        "name": "Kailh Box Pale Blue",
-        "brand": "Kailh",
-        "mechanism": "click bar",
-        "force": "60±15 gf",
-        "force_gf": 60,
-        "pre_travel": "1.8 mm",
-        "total_travel": "3.6 mm",
-        "pins": "3-pin",
-        "recording": "Tofu60 · Brass · GMK",
-        "source_url": "https://youtu.be/MXLYrjawyq8?t=76",
-        "raw_url": "https://youtu.be/MXLYrjawyq8",
-        "raw_file": "The Ultimate KAILH BOX PALE BLUE Sound Test ｜ The Perfect Balance!.mp3",
-        "typing_window": (76.0, 88.0),
-        "single_window": (70.0, 109.0),
-        "accent": "#7dd3fc",
-    },
-    {
-        "pos": "9-3",
-        "slug": "9-3-kailh-box-summer",
-        "name": "Kailh Box Summer",
-        "brand": "Kailh",
-        "mechanism": "click bar",
-        "force": "50±15 gf",
-        "force_gf": 50,
-        "pre_travel": "1.8 mm",
-        "total_travel": "3.6 mm",
-        "pins": "5-pin",
-        "recording": "Tofu60 · FR4 · GMK",
-        "source_url": "https://youtu.be/-LsyOjXZAos?t=96",
-        "raw_url": "https://youtu.be/-LsyOjXZAos",
-        "raw_file": "Kailh BOX Summer Sound Test with GMK, MT3 and SA Keycaps.mp3",
-        "typing_window": (96.0, 108.0),
-        "single_window": (123.5, 133.8),
-        "accent": "#34d399",
-    },
-    {
-        "pos": "9-6",
-        "slug": "9-6-kailh-speed-gold",
-        "name": "Kailh Speed Gold",
-        "brand": "Kailh",
-        "mechanism": "click jacket",
-        "force": "50±10 gf",
-        "force_gf": 50,
-        "pre_travel": "1.4 mm",
-        "total_travel": "3.5 mm",
-        "pins": "3-pin",
-        "recording": "Tofu60 · Brass · GMK",
-        "source_url": "https://youtu.be/4_l_TmzBPZE?t=82",
-        "raw_url": "https://youtu.be/4_l_TmzBPZE",
-        "raw_file": "The Ultimate KAILH SPEED GOLD Sound Test ｜ The Speed Bronze Opposite!.mp3",
-        "typing_window": (82.0, 94.0),
-        "single_window": (68.0, 106.0),
-        "accent": "#f59e0b",
-    },
-    {
-        "pos": "10-3",
-        "slug": "10-3-kailh-pro-light-green",
-        "name": "Kailh Pro Light Green",
-        "brand": "Kailh",
-        "mechanism": "click jacket",
-        "force": "50±10 gf",
-        "force_gf": 50,
-        "pre_travel": "1.7 mm",
-        "total_travel": "3.6 mm",
-        "pins": "3-pin",
-        "recording": "Tofu60 · Brass · GMK",
-        "source_url": "https://youtu.be/xy_YzGbIwfU?t=83",
-        "raw_url": "https://youtu.be/xy_YzGbIwfU",
-        "raw_file": "The Ultimate KAILH PRO LIGHT GREEN Sound Test ｜ Classic Click Jacket!.mp3",
-        "typing_window": (83.0, 95.0),
-        "single_window": (70.0, 109.0),
-        "accent": "#4ade80",
-    },
-    {
-        "pos": "10-4",
-        "slug": "10-4-kailh-speed-pro-sage",
-        "name": "Kailh Speed Pro Sage",
-        "brand": "Kailh",
-        "mechanism": "click jacket",
-        "force": "70±15 gf",
-        "force_gf": 70,
-        "pre_travel": "1.7 mm",
-        "total_travel": "3.6 mm",
-        "pins": "3-pin",
-        "recording": "Tofu60 · FR4 · GMK",
-        "source_url": "https://www.youtube.com/watch?v=nAC3PXQu2sQ&t=95s",
-        "raw_url": "https://www.youtube.com/watch?v=nAC3PXQu2sQ",
-        "raw_file": "Kailh Pro Heavy Sage Sound Test with GMK, MT3 and SA Keycaps.mp3",
-        "typing_window": (95.0, 107.0),
-        "single_window": (121.5, 129.5),
-        "accent": "#84cc16",
+        "pos": "4",
+        "slug": "4-durock-t1-tactile",
+        "name": "DUROCK T1 Tactile",
+        "short": "DUROCK T1",
+        "brand": "DUROCK",
+        "mechanism": "tactile",
+        "specs": ["67 g actuation", "4.0 mm travel", "5-pin", "smoky PC top"],
+        "force": "67 g actuation",
+        "force_gf": 67,
+        "recording": "TOFU60 · stock · GMK Nines",
+        "profile": "The honest value pick. A sharp, rounded 67 g bump, a loud poppy bottom-out and zero drama.",
+        "note": "stock sound",
+        "source_url": "https://youtu.be/5xJz5k2n_3w?t=36",
+        "raw_url": "https://www.youtube.com/watch?v=5xJz5k2n_3w",
+        "raw_file": "5xJz5k2n_3w.m4a",
+        "typing_window": (36.0, 48.0),
+        "single_window": (12.0, 130.0),
+        "accent": "#9aa7b8",
     },
 ]
 
 TARGET_LUFS = -25.0
 SR = 44100
 SLOT_MS = 160
-SLOT_SAMPLES = SR * SLOT_MS // 1000  # 7056 samples = exact 160ms
+SLOT_SAMPLES = SR * SLOT_MS // 1000  # exact 160 ms stride
 N_HITS = 5
 
 
 def ensure_raw_files():
     os.makedirs(RAW_DIR, exist_ok=True)
-    missing_urls = []
+    missing = []
     for sw in SWITCHES:
-        if not os.path.isfile(os.path.join(RAW_DIR, sw["raw_file"])):
-            missing_urls.append(sw["raw_url"])
-    if missing_urls:
-        env = dict(os.environ, YT2MP3_DIR=RAW_DIR)
-        subprocess.run(["python3", YT2MP3, *missing_urls], env=env, stdin=subprocess.DEVNULL, check=True)
+        path = os.path.join(RAW_DIR, sw["raw_file"])
+        if not os.path.isfile(path):
+            missing.append((sw, path))
+    if not missing:
+        return
+    if not shutil.which(YT_DLP):
+        raise SystemExit(
+            "Missing source audio and no yt-dlp found.\n"
+            f"Install it (`pip install yt-dlp`) or drop the files into {RAW_DIR}: "
+            + ", ".join(sw["raw_file"] for sw, _ in missing)
+        )
+    os.makedirs(RAW_DIR, exist_ok=True)
+    for sw, path in missing:
+        print(f"downloading {sw['raw_url']} -> {path}")
+        subprocess.run(
+            [YT_DLP, "-f", "bestaudio[ext=m4a]/bestaudio", "-o", path, sw["raw_url"]],
+            check=True,
+        )
+
+
+def run_ffmpeg(args, **kwargs):
+    return subprocess.run([FFMPEG, "-v", "error", *args], check=True, **kwargs)
 
 
 def measure_lufs(src, t0, t1):
     p = subprocess.run(
         [
-            "ffmpeg", "-v", "info", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
+            FFMPEG, "-v", "info", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
             "-af", f"loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=15:print_format=json",
             "-f", "null", "-",
         ],
@@ -261,13 +167,15 @@ def measure_lufs(src, t0, t1):
     )
     txt = p.stderr.decode("utf-8", errors="ignore")
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", txt, re.S)
+    if not m:
+        raise RuntimeError(f"loudnorm did not report stats for {src}")
     stats = json.loads(m.group(0))
     return float(stats["input_i"]), float(stats["input_tp"])
 
 
 def compute_waveform_bars(mp3_path, n_bars=72):
     raw = subprocess.check_output(
-        ["ffmpeg", "-v", "error", "-i", mp3_path, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"]
+        [FFMPEG, "-v", "error", "-i", mp3_path, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"]
     )
     n = len(raw) // 2
     samples = struct.unpack(f"<{n}h", raw)
@@ -278,10 +186,9 @@ def compute_waveform_bars(mp3_path, n_bars=72):
         if not seg:
             bars.append(0.0)
             continue
-        # Mix RMS and 95th-percentile peak so click transients look crisp
         rms = math.sqrt(sum(x * x for x in seg) / len(seg)) / 32768.0
-        pk = max(abs(x) for x in seg) / 32768.0
-        val = 0.65 * (rms ** 0.55) + 0.35 * (pk ** 0.7)
+        peak = max(abs(x) for x in seg) / 32768.0
+        val = 0.65 * (rms ** 0.55) + 0.35 * (peak ** 0.7)
         bars.append(val)
     mx = max(bars) or 1.0
     return [round(min(1.0, b / mx), 3) for b in bars]
@@ -290,44 +197,44 @@ def compute_waveform_bars(mp3_path, n_bars=72):
 def extract_key_sprite(src, t0, t1, out_wav):
     """Extract N_HITS crisp, isolated keystrokes into an exact-stride WAV sprite."""
     raw = subprocess.check_output(
-        ["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
+        [FFMPEG, "-v", "error", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
          "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"]
     )
     n = len(raw) // 2
     s = struct.unpack(f"<{n}h", raw)
 
-    # 2ms envelope for accurate onset detection
-    step = SR // 500  # 88 samples = 2ms
+    # 2 ms envelope for onset detection
+    step = SR // 500  # 88 samples
     env = [max(abs(x) for x in s[i : i + step]) / 32768.0 for i in range(0, n - step, step)]
     max_e = max(env) or 1e-9
 
-    # Candidate isolated hits: clean quiet pre-window, strong sharp peak, clean quiet tail
-    # (no second keystroke bleeding in, no low-frequency rumble)
+    # Isolated hits: quiet pre-roll, sharp peak, clean tail and no second click
     cands = []
     i = 25
     while i < len(env) - 95:
         if env[i] > 0.30 * max_e and env[i] >= max(env[i - 8 : i + 25]):
             pre = max(env[i - 18 : i - 4])
-            # Check for clean quiet tail in 95..155ms (i+48..i+78)
             tail = max(env[i + 50 : i + 78])
             if pre < 0.12 * env[i] and tail < 0.20 * env[i]:
-                # Walk backwards from peak to exact sharp onset (> 8% of hit peak)
                 onset = i
                 thresh = 0.08 * env[i]
                 while onset > i - 16 and onset > 2 and env[onset - 1] > thresh:
                     onset -= 1
-                # Reject hits with another loud peak > 45% of main peak after +60ms
                 later = max(env[onset + 30 : onset + 80])
                 if later > 0.45 * env[i]:
                     i += 25
                     continue
-                score = (1.0 - pre / env[i]) * 2.5 + (1.0 - tail / env[i]) * 2.0 + (1.0 - later / env[i]) * 1.5
+                score = (
+                    (1.0 - pre / env[i]) * 2.5
+                    + (1.0 - tail / env[i]) * 2.0
+                    + (1.0 - later / env[i]) * 1.5
+                )
                 cands.append((score, onset * step, env[i]))
                 i += 85
                 continue
         i += 1
 
-    # Fallback: relax thresholds slightly if fewer than N_HITS found
+    # Relaxed fallback when the strict pass finds too few clean hits
     if len(cands) < N_HITS:
         i = 20
         while i < len(env) - 90:
@@ -337,7 +244,9 @@ def extract_key_sprite(src, t0, t1, out_wav):
                 thresh = 0.08 * env[i]
                 while onset > i - 14 and onset > 2 and env[onset - 1] > thresh:
                     onset -= 1
-                if pre < 0.18 * env[i] and all(abs(onset * step - c[1]) > SR * 0.22 for c in cands):
+                if pre < 0.18 * env[i] and all(
+                    abs(onset * step - c[1]) > SR * 0.22 for c in cands
+                ):
                     tail = max(env[onset + 45 : onset + 78])
                     score = (1.0 - pre / env[i]) + (1.0 - tail / env[i])
                     cands.append((score, onset * step, env[i]))
@@ -345,7 +254,6 @@ def extract_key_sprite(src, t0, t1, out_wav):
                     continue
             i += 1
 
-    # Pick top N_HITS spaced nicely apart, sorted chronologically
     cands.sort(key=lambda x: x[0], reverse=True)
     picked = []
     for c in cands:
@@ -355,11 +263,9 @@ def extract_key_sprite(src, t0, t1, out_wav):
             break
     picked.sort(key=lambda x: x[1])
 
-    # Assemble exact-stride sprite: each hit occupies SLOT_SAMPLES (200ms),
-    # with onset aligned at +3ms (132 samples) so keydown feels instantaneous!
-    pre_pad = int(SR * 0.003)  # 3ms lead-in
-    fade_in = int(SR * 0.002)  # 2ms anti-click fade-in
-    fade_out = int(SR * 0.030)  # 30ms smooth tail fade-out
+    pre_pad = int(SR * 0.003)   # 3 ms lead-in so keydown feels instant
+    fade_in = int(SR * 0.002)   # 2 ms anti-click
+    fade_out = int(SR * 0.030)  # 30 ms tail fade
 
     sprite = []
     for _, onset_samp, _ in picked:
@@ -367,12 +273,10 @@ def extract_key_sprite(src, t0, t1, out_wav):
         seg = list(s[start : start + SLOT_SAMPLES])
         if len(seg) < SLOT_SAMPLES:
             seg += [0] * (SLOT_SAMPLES - len(seg))
-        # Remove tiny DC offset
         mean = sum(seg) / len(seg)
         seg = [x - mean for x in seg]
-        # Peak normalize hit to -2.5 dBFS (0.75 of full scale) for crisp consistent typing
-        pk = max(abs(x) for x in seg) or 1.0
-        scale = (0.75 * 32767.0) / pk
+        peak = max(abs(x) for x in seg) or 1.0
+        scale = (0.75 * 32767.0) / peak
         out_seg = []
         for idx, x in enumerate(seg):
             v = x * scale
@@ -394,79 +298,71 @@ def extract_key_sprite(src, t0, t1, out_wav):
 
 
 def main():
-    os.makedirs(TYPING_DIR, exist_ok=True)
-    os.makedirs(KEYS_DIR, exist_ok=True)
-    os.makedirs(VERIFY_DIR, exist_ok=True)
+    for d in (TYPING_DIR, KEYS_DIR, VERIFY_DIR):
+        os.makedirs(d, exist_ok=True)
     ensure_raw_files()
 
     manifest = []
     spec_imgs = []
-    key_imgs = []
 
     for sw in SWITCHES:
         src = os.path.join(RAW_DIR, sw["raw_file"])
         t0, t1 = sw["typing_window"]
         dur = t1 - t0
-        in_i, in_tp = measure_lufs(src, t0, t1)
+        in_i, _ = measure_lufs(src, t0, t1)
         gain = TARGET_LUFS - in_i
 
-        # Linear gain to exact TARGET_LUFS + transparent safety limiter only if a freak peak > -1.0 dBFS
+        # One consistent chain for every switch: DC/rumble high-pass, exact
+        # loudness match, transparent limiter, tiny fades to avoid edge clicks.
         out_mp3 = os.path.join(TYPING_DIR, f"{sw['slug']}.mp3")
         af = (
+            "highpass=f=65,"
             f"volume={gain:.2f}dB,"
-            f"alimiter=level_in=1:level_out=1:limit=0.89:attack=0.5:release=15:level=disabled,"
+            "alimiter=level_in=1:level_out=1:limit=0.89:attack=0.5:release=15:level=disabled,"
             f"afade=t=in:st=0:d=0.04,afade=t=out:st={dur-0.08:.2f}:d=0.08"
         )
-        subprocess.run(
+        run_ffmpeg(
             [
-                "ffmpeg", "-y", "-v", "error", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
+                "-y", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,
                 "-af", af, "-map_metadata", "-1", "-c:a", "libmp3lame", "-b:a", "160k", out_mp3,
-            ],
-            check=True,
+            ]
         )
         out_i, out_tp = measure_lufs(out_mp3, 0.0, dur)
         bars = compute_waveform_bars(out_mp3, n_bars=72)
 
-        # Single-keystroke WAV sprite
         k0, k1 = sw["single_window"]
         out_wav = os.path.join(KEYS_DIR, f"{sw['slug']}.wav")
         n_hits, hit_times = extract_key_sprite(src, k0, k1, out_wav)
 
-        # Verification images
         sp_img = os.path.join(VERIFY_DIR, f"{sw['slug']}_spec.png")
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", out_mp3,
-             "-lavfi", "showspectrumpic=s=720x90:legend=0:scale=log:color=magma", sp_img],
-            check=True,
+        run_ffmpeg(
+            [
+                "-y", "-i", out_mp3,
+                "-lavfi", "showspectrumpic=s=720x90:legend=0:scale=log:color=magma", sp_img,
+            ]
         )
         spec_imgs.append(sp_img)
 
-        kw_img = os.path.join(VERIFY_DIR, f"{sw['slug']}_keys.png")
-        subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-i", out_wav,
-             "-lavfi", "showwavespic=s=720x80:colors=#7aa2ff", kw_img],
-            check=True,
-        )
-        key_imgs.append(kw_img)
-
         print(
-            f"{sw['pos']:4s} {sw['name']:24s} | "
-            f"I: {in_i:5.1f}->{out_i:5.1f} LUFS (gain {gain:+5.1f}dB, TP {out_tp:5.1f}) | "
-            f"{n_hits} hits @{hit_times}"
+            f"{sw['pos']:>2} {sw['name']:34s} | "
+            f"{in_i:5.1f} -> {out_i:5.1f} LUFS (gain {gain:+5.1f} dB, TP {out_tp:5.1f}) | "
+            f"{n_hits} hits @ {hit_times}"
         )
 
         manifest.append({
             "pos": sw["pos"],
+            "rank": int(sw["pos"]),
             "slug": sw["slug"],
             "name": sw["name"],
+            "short": sw["short"],
             "brand": sw["brand"],
             "mechanism": sw["mechanism"],
+            "specs": sw["specs"],
             "force": sw["force"],
             "force_gf": sw["force_gf"],
-            "pre_travel": sw["pre_travel"],
-            "total_travel": sw["total_travel"],
-            "pins": sw["pins"],
             "recording": sw["recording"],
+            "profile": sw["profile"],
+            "note": sw["note"],
             "source_url": sw["source_url"],
             "accent": sw["accent"],
             "typing_audio": f"audio/typing/{sw['slug']}.mp3",
@@ -477,22 +373,16 @@ def main():
             "waveform": bars,
         })
 
-    # Stack verification images
     sp_in = sum((["-i", p] for p in spec_imgs), [])
-    subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", *sp_in, "-filter_complex", f"vstack=inputs={len(spec_imgs)}",
-         os.path.join(VERIFY_DIR, "typing_spectrograms.png")],
-        check=True,
-    )
-    kw_in = sum((["-i", p] for p in key_imgs), [])
-    subprocess.run(
-        ["ffmpeg", "-y", "-v", "error", *kw_in, "-filter_complex", f"vstack=inputs={len(key_imgs)}",
-         os.path.join(VERIFY_DIR, "key_sprites_waveforms.png")],
-        check=True,
+    run_ffmpeg(
+        [
+            "-y", *sp_in, "-filter_complex", f"vstack=inputs={len(spec_imgs)}",
+            os.path.join(VERIFY_DIR, "typing_spectrograms.png"),
+        ]
     )
 
     with open(os.path.join(ROOT, "audio", "manifest.json"), "w") as f:
-        json.dump(manifest, f, indent=2)
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
     print(f"\nWrote audio/manifest.json ({len(manifest)} switches)")
 
 

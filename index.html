@@ -3,21 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keychron 100 V2 — 11 Clicky Switches</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='6' fill='%2318181b' stroke='%2360a5fa' stroke-width='2.5'/><rect x='11' y='11' width='10' height='10' rx='2' fill='%2360a5fa'/></svg>">
+<title>My Top 4 Tactile Switches</title>
+<meta name="description" content="Four tactile switches, four real typing tests, loudness-matched for A/B listening. A reply to Maxim's clicky switch page.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='6' fill='%23161310' stroke='%23e8a05c' stroke-width='2.5'/><rect x='11' y='11' width='10' height='10' rx='2' fill='%23e8a05c'/></svg>">
 <style>
   :root {
-    --bg: #0c0d10;
-    --surface: #14161c;
-    --surface-2: #1b1e27;
-    --border: #262a36;
-    --border-strong: #3a4052;
-    --text: #eef0f6;
-    --muted: #8b92a8;
-    --accent: #6ea8ff;
-    --accent-soft: rgba(110, 168, 255, 0.14);
-    --bar: #34d399;
-    --jacket: #60a5fa;
+    --bg: #0d0b09;
+    --surface: #161310;
+    --surface-2: #201b16;
+    --border: #2d261f;
+    --border-strong: #4a3d31;
+    --text: #f3ede5;
+    --muted: #a29688;
+    --accent: #e8a05c;
+    --accent-soft: rgba(232, 160, 92, 0.13);
     --star: #fbbf24;
     --shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
     color-scheme: dark;
@@ -25,19 +24,17 @@
 
   @media (prefers-color-scheme: light) {
     :root {
-      --bg: #f4f5f8;
-      --surface: #ffffff;
-      --surface-2: #eef0f5;
-      --border: #dcdfe8;
-      --border-strong: #b6bccd;
-      --text: #141720;
-      --muted: #5d6478;
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.10);
-      --bar: #059669;
-      --jacket: #2563eb;
+      --bg: #f5f0e8;
+      --surface: #fffdf9;
+      --surface-2: #f1e9dd;
+      --border: #e3d8c9;
+      --border-strong: #c3b29d;
+      --text: #1c1611;
+      --muted: #6d6154;
+      --accent: #b45f1e;
+      --accent-soft: rgba(180, 95, 30, 0.10);
       --star: #d97706;
-      --shadow: 0 2px 0 rgba(20, 23, 32, 0.08);
+      --shadow: 0 2px 0 rgba(28, 22, 17, 0.08);
       color-scheme: light;
     }
   }
@@ -73,33 +70,46 @@
 
   header h1 {
     margin: 0;
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 650;
     letter-spacing: -0.02em;
   }
 
   header p {
-    margin: 4px 0 0;
+    margin: 5px 0 0;
+    max-width: 62ch;
     font-size: 13.5px;
     color: var(--muted);
   }
 
-  .badge-sku {
-    font-size: 12px;
+  header a {
     color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 3px 9px;
-    border-radius: 999px;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent);
+    text-underline-offset: 3px;
   }
 
-  /* Hero Deck: Active Player + 10x10 Tester Grid */
+  header a:hover { color: var(--accent); }
+
+  .badge-sku {
+    font-size: 12px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Hero deck: active player + ranked podium */
   .deck {
     display: grid;
-    grid-template-columns: 1fr 224px;
+    grid-template-columns: 1fr 236px;
     gap: 16px;
     margin-bottom: 24px;
   }
+
+  .deck > * { min-width: 0; }
 
   @media (max-width: 760px) {
     .deck {
@@ -123,6 +133,11 @@
     margin-bottom: 14px;
   }
 
+  .active-top > div {
+    flex: 1;
+    min-width: 0;
+  }
+
   .active-title-row {
     display: flex;
     align-items: center;
@@ -132,12 +147,12 @@
 
   .pos-pill {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     padding: 2px 8px;
     border-radius: 6px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    color: var(--accent);
   }
 
   .stem-dot {
@@ -160,28 +175,34 @@
     font-weight: 550;
     padding: 2px 8px;
     border-radius: 999px;
-    border: 1px solid var(--border);
-  }
-
-  .mech-tag.bar {
-    color: var(--bar);
-    border-color: color-mix(in srgb, var(--bar) 35%, transparent);
-    background: color-mix(in srgb, var(--bar) 10%, transparent);
-  }
-
-  .mech-tag.jacket {
-    color: var(--jacket);
-    border-color: color-mix(in srgb, var(--jacket) 35%, transparent);
-    background: color-mix(in srgb, var(--jacket) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: var(--accent-soft);
+    color: var(--accent);
   }
 
   .active-meta {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
+    flex-direction: column;
+    gap: 5px;
     font-size: 12.5px;
     color: var(--muted);
-    margin-top: 6px;
+    margin-top: 7px;
+  }
+
+  .meta-specs,
+  .meta-rest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 12px;
+  }
+
+  .active-meta .meta-chip {
+    font-size: 11.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 7px;
   }
 
   .active-meta a {
@@ -189,11 +210,16 @@
     text-decoration: none;
   }
 
-  .active-meta a:hover {
-    text-decoration: underline;
+  .active-meta a:hover { text-decoration: underline; }
+
+  .active-profile {
+    margin: 8px 0 0;
+    max-width: 60ch;
+    font-size: 13px;
+    color: var(--muted);
   }
 
-  /* Player controls & Waveform */
+  /* Player & waveform */
   .player-row {
     display: flex;
     align-items: center;
@@ -205,10 +231,11 @@
     width: 44px;
     height: 44px;
     flex: none;
+    align-self: flex-start;
     border-radius: 10px;
     border: 1px solid var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: #1b1209;
     cursor: pointer;
     display: grid;
     place-items: center;
@@ -245,9 +272,7 @@
     transition: background-color 0.08s;
   }
 
-  .waveform .bar.played {
-    background: var(--accent);
-  }
+  .waveform .bar.played { background: var(--accent); }
 
   .wave-foot {
     display: flex;
@@ -304,7 +329,7 @@
   .star-btn:hover { border-color: var(--border-strong); color: var(--text); }
   .star-btn.starred { color: var(--star); border-color: color-mix(in srgb, var(--star) 50%, var(--border)); }
 
-  /* Interactive Type-to-Test Playground */
+  /* Interactive type-to-test playground */
   .type-box {
     border-top: 1px solid var(--border);
     padding-top: 14px;
@@ -339,9 +364,7 @@
     outline: none;
   }
 
-  .type-input:focus {
-    border-color: var(--accent);
-  }
+  .type-input:focus { border-color: var(--accent); }
 
   .tap-keys {
     display: flex;
@@ -373,12 +396,11 @@
     border-color: var(--accent);
   }
 
-  /* 10x10 Physical Tester Grid */
-  .grid-panel {
+  /* Ranked podium */
+  .podium-panel {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 14px 16px;
+    padding: 14px 14px 12px;
   }
 
   .grid-head {
@@ -390,60 +412,81 @@
     margin-bottom: 10px;
   }
 
-  .tester-grid {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 3px;
-    aspect-ratio: 1;
+  .podium {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .podium-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     width: 100%;
-    max-width: 192px;
-    margin: 0 auto;
-  }
-
-  .cell {
-    border-radius: 3px;
+    text-align: left;
+    color: var(--text);
+    font: inherit;
     background: var(--surface-2);
-    border: 1px solid transparent;
-    position: relative;
-  }
-
-  .cell.fav {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 9px;
     cursor: pointer;
-    border-color: var(--border-strong);
-    background: var(--border);
+    transition: border-color 0.12s, background-color 0.12s;
   }
 
-  .cell.fav::after {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    border-radius: 2px;
-    background: var(--cell-color, var(--accent));
-    opacity: 0.85;
-  }
+  .podium-row:hover { border-color: var(--border-strong); }
 
-  .cell.fav:hover {
-    border-color: var(--text);
-  }
-
-  .cell.fav.active {
+  .podium-row.active {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1.5px var(--accent);
+    background: var(--accent-soft);
   }
 
-  .cell.fav.active::after {
-    opacity: 1;
+  .podium-rank {
+    width: 17px;
+    flex: none;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .podium-row.active .podium-rank { color: var(--accent); }
+
+  .podium-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .podium-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .podium-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .grid-foot {
     margin-top: 8px;
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     text-align: center;
-    min-height: 16px;
+    min-height: 15px;
   }
 
-  /* Filter & Sort Toolbar */
+  /* Toolbar */
   .toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -459,20 +502,40 @@
     gap: 6px;
   }
 
-  /* Switch Cards Grid */
+  .count-note {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Cards */
   .cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
+  .card { min-width: 0; }
+  .card-left, .card-name, .card-foot .rec { min-width: 0; }
+
   @media (max-width: 640px) {
-    .cards {
-      grid-template-columns: 1fr;
+    .cards { grid-template-columns: 1fr; }
+    .tap-keys { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .card-name { white-space: normal; line-height: 1.25; }
+    .wave-foot {
+      flex-wrap: wrap;
+      gap: 5px 10px;
     }
-    .tap-keys {
-      display: none;
-    }
+    .ctrl-group { flex-wrap: wrap; }
+    .type-head { align-items: flex-start; gap: 4px 10px; }
+    .waveform { gap: 1px; }
+    .waveform .bar { min-width: 0; }
+    .player-row { gap: 9px; }
+    .panel { padding-left: 16px; padding-right: 16px; }
+    .active-name { font-size: 18px; }
+    .mech-tag { display: none; }
   }
 
   .card {
@@ -487,9 +550,7 @@
     transition: border-color 0.12s, background-color 0.12s;
   }
 
-  .card:hover {
-    border-color: var(--border-strong);
-  }
+  .card:hover { border-color: var(--border-strong); }
 
   .card.active {
     border-color: var(--accent);
@@ -508,6 +569,18 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
+  }
+
+  .rank-badge {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+    border-radius: 6px;
+    padding: 1px 6px;
+    flex: none;
   }
 
   .card-name {
@@ -541,7 +614,7 @@
   .card.active .mini-play {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: #1b1209;
   }
 
   .mini-star {
@@ -564,9 +637,32 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
-    font-size: 12px;
+    gap: 5px;
+  }
+
+  .spec-chip {
+    font-size: 11.5px;
     color: var(--muted);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 999px;
+    padding: 1px 8px;
+    white-space: nowrap;
+  }
+
+  .card.active .spec-chip {
+    border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+  }
+
+  .card-profile {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .card-spark {
@@ -577,9 +673,7 @@
     opacity: 0.72;
   }
 
-  .card.active .card-spark {
-    opacity: 1;
-  }
+  .card.active .card-spark { opacity: 1; }
 
   .card-spark span {
     flex: 1;
@@ -587,26 +681,38 @@
     background: var(--border-strong);
   }
 
-  .card.active .card-spark span.played {
-    background: var(--accent);
-  }
+  .card.active .card-spark span.played { background: var(--accent); }
 
   .card-foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     font-size: 11.5px;
     color: var(--muted);
+  }
+
+  .card-foot .rec {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .card-foot a {
     color: var(--muted);
     text-decoration: none;
+    flex: none;
   }
 
   .card-foot a:hover {
     color: var(--accent);
     text-decoration: underline;
+  }
+
+  .empty {
+    color: var(--muted);
+    padding: 16px 4px;
+    font-size: 13.5px;
   }
 
   footer {
@@ -620,6 +726,9 @@
     font-size: 12px;
     color: var(--muted);
   }
+
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--accent); }
 
   kbd {
     font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -636,10 +745,11 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>Keychron 100 V2 — My 11 Clicky Switches</h1>
-      <p>Verified keyboard typing clips &amp; live single-keystroke samples, loudness-matched for A/B listening.</p>
+      <h1>My Top 4 Tactile Switches</h1>
+      <p>Real typing clips and isolated keystrokes, loudness-matched for honest A/B listening. A reply to
+        <a href="https://github.com/maxeozakh/clicky-switches" target="_blank" rel="noopener">Maxim's clicky switch test ↗</a>.</p>
     </div>
-    <span class="badge-sku mono">SKU Z161 · 11/100</span>
+    <span class="badge-sku mono">TACTILE · TOP 4</span>
   </header>
 
   <section class="deck">
@@ -647,12 +757,13 @@
       <div class="active-top">
         <div>
           <div class="active-title-row">
-            <span class="pos-pill mono" id="active-pos">—</span>
+            <span class="pos-pill mono" id="active-pos">#1</span>
             <span class="stem-dot" id="active-dot"></span>
             <h2 class="active-name" id="active-name">Loading…</h2>
-            <span class="mech-tag" id="active-mech"></span>
+            <span class="mech-tag" id="active-mech">tactile</span>
           </div>
           <div class="active-meta" id="active-meta"></div>
+          <p class="active-profile" id="active-profile"></p>
         </div>
         <button class="star-btn" id="active-star" type="button" title="Star switch (F)">☆</button>
       </div>
@@ -690,26 +801,24 @@
       </div>
     </div>
 
-    <div class="panel grid-panel">
+    <div class="panel podium-panel">
       <div class="grid-head">
-        <span class="mono">Z161 10×10</span>
-        <span id="grid-count">11 picks</span>
+        <span class="mono">MY RANKING</span>
+        <span id="grid-count">4 picks</span>
       </div>
-      <div class="tester-grid" id="tester-grid" aria-label="Keychron 100 tester grid"></div>
-      <div class="grid-foot mono" id="grid-hover">click a lit key</div>
+      <div class="podium" id="podium" aria-label="Ranked top four tactile switches"></div>
+      <div class="grid-foot mono" id="grid-hover">click a rank</div>
     </div>
   </section>
 
   <section>
     <div class="toolbar">
       <div class="filter-pills" id="filters">
-        <button class="chip-btn on" data-filter="all" type="button">all (11)</button>
-        <button class="chip-btn" data-filter="click bar" type="button">click bar (5)</button>
-        <button class="chip-btn" data-filter="click jacket" type="button">click jacket (6)</button>
+        <button class="chip-btn on" data-filter="all" type="button">all (4)</button>
         <button class="chip-btn" data-filter="starred" type="button">starred (<span id="star-count">0</span>)</button>
       </div>
       <div class="ctrl-group">
-        <button class="chip-btn on" data-sort="pos" type="button">sort: tester grid</button>
+        <button class="chip-btn on" data-sort="rank" type="button">sort: my ranking</button>
         <button class="chip-btn" data-sort="force" type="button">sort: light → heavy</button>
       </div>
     </div>
@@ -719,45 +828,45 @@
 
   <footer>
     <div>
-      Shortcuts: <kbd>Space</kbd> play/pause · <kbd>↑</kbd><kbd>↓</kbd> switch · <kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd> jump · <kbd>L</kbd> loop · <kbd>F</kbd> star
+      Shortcuts: <kbd>Space</kbd> play/pause · <kbd>↑</kbd><kbd>↓</kbd> switch · <kbd>1</kbd>–<kbd>4</kbd> rank · <kbd>L</kbd> loop · <kbd>F</kbd> star
     </div>
     <div>
-      Audio extracted via <span class="mono">yt2mp3.py</span> · normalized to −25 LUFS
+      Audio: YouTube · −25 LUFS target · <span class="mono">build_audio.py</span>
     </div>
   </footer>
 </div>
 
 <script>
 (() => {
-  const STORAGE_STARS = "keychron_clickies_stars_v1";
-  const STORAGE_ACTIVE = "keychron_clickies_active_v1";
+  const STORAGE_STARS = "tactile_top4_stars_v1";
+  const STORAGE_ACTIVE = "tactile_top4_active_v1";
 
   let switches = [];
   let activeSlug = localStorage.getItem(STORAGE_ACTIVE) || "";
   let starred = new Set(JSON.parse(localStorage.getItem(STORAGE_STARS) || "[]"));
   let currentFilter = "all";
-  let currentSort = "pos";
+  let currentSort = "rank";
   let loopEnabled = true;
 
-  // HTML5 Audio for continuous 12s typing clips
+  // HTML5 Audio for the continuous 12 s typing clips
   const audio = new Audio();
   audio.preload = "auto";
   audio.loop = true;
   let isPlaying = false;
   let rafId = null;
 
-  // Web Audio API for ultra-low-latency isolated keystroke sprites
+  // Web Audio API for low-latency isolated keystroke sprites
   let audioCtx = null;
   const spriteCache = new Map();
   const spriteLoading = new Map();
   let lastHitIdx = -1;
 
-  // DOM refs
   const $pos = document.getElementById("active-pos");
   const $dot = document.getElementById("active-dot");
   const $name = document.getElementById("active-name");
   const $mech = document.getElementById("active-mech");
   const $meta = document.getElementById("active-meta");
+  const $profile = document.getElementById("active-profile");
   const $activeStar = document.getElementById("active-star");
   const $playBtn = document.getElementById("play-btn");
   const $waveform = document.getElementById("waveform");
@@ -767,7 +876,7 @@
   const $nextBtn = document.getElementById("next-btn");
   const $typeInput = document.getElementById("type-input");
   const $spriteStatus = document.getElementById("sprite-status");
-  const $testerGrid = document.getElementById("tester-grid");
+  const $podium = document.getElementById("podium");
   const $gridHover = document.getElementById("grid-hover");
   const $cards = document.getElementById("cards");
   const $starCount = document.getElementById("star-count");
@@ -786,11 +895,12 @@
   function visibleSwitches() {
     let list = switches.filter(sw => {
       if (currentFilter === "all") return true;
-      if (currentFilter === "starred") return starred.has(sw.slug);
-      return sw.mechanism === currentFilter;
+      return starred.has(sw.slug);
     });
     if (currentSort === "force") {
-      list = [...list].sort((a, b) => a.force_gf - b.force_gf || a.pos.localeCompare(b.pos, undefined, { numeric: true }));
+      list = [...list].sort((a, b) => a.force_gf - b.force_gf || a.rank - b.rank);
+    } else {
+      list = [...list].sort((a, b) => a.rank - b.rank);
     }
     return list;
   }
@@ -867,23 +977,21 @@
   function renderActiveHeader() {
     const sw = getActive();
     if (!sw) return;
-    $pos.textContent = sw.pos;
+    $pos.textContent = `#${sw.rank}`;
     $dot.style.background = sw.accent;
     $name.textContent = sw.name;
     $mech.textContent = sw.mechanism;
-    $mech.className = "mech-tag " + (sw.mechanism === "click bar" ? "bar" : "jacket");
-    $meta.innerHTML = [
-      `<span>${sw.force}</span>`,
-      `<span>${sw.pre_travel} / ${sw.total_travel}</span>`,
-      `<span>${sw.pins}</span>`,
-      `<span>${sw.recording}</span>`,
-      `<a href="${sw.source_url}" target="_blank" rel="noopener">YouTube source ↗</a>`
-    ].join(" · ");
+    $profile.textContent = sw.profile;
+    $meta.innerHTML = `
+      <div class="meta-specs">${sw.specs.map(s => `<span class="meta-chip">${s}</span>`).join("")}</div>
+      <div class="meta-rest">
+        <span>${sw.recording} · ${sw.note}</span>
+        <a href="${sw.source_url}" target="_blank" rel="noopener">YouTube source ↗</a>
+      </div>`;
     const isStarred = starred.has(sw.slug);
     $activeStar.textContent = isStarred ? "★" : "☆";
     $activeStar.classList.toggle("starred", isStarred);
 
-    // Build 72-bar waveform
     $waveform.innerHTML = "";
     sw.waveform.forEach((amp, i) => {
       const b = document.createElement("div");
@@ -914,7 +1022,6 @@
       bars[i].classList.toggle("played", i < cutoff);
     }
 
-    // Update active card sparkline progress too
     const activeCard = $cards.querySelector(".card.active");
     if (activeCard) {
       const sparkBars = activeCard.querySelectorAll(".card-spark span");
@@ -982,7 +1089,7 @@
       audio.currentTime = 0;
     }
     renderActiveHeader();
-    renderGridActive();
+    renderPodiumActive();
     renderCardsActive();
 
     if (audioCtx) loadSprite(sw);
@@ -1005,40 +1112,40 @@
     selectSwitch(list[nextIdx].slug, { autoplay: true });
   }
 
-  function buildTesterGrid() {
-    $testerGrid.innerHTML = "";
-    const byPos = new Map(switches.map(s => [s.pos, s]));
-    for (let r = 1; r <= 10; r++) {
-      for (let c = 1; c <= 10; c++) {
-        const pos = `${r}-${c}`;
-        const sw = byPos.get(pos);
-        const cell = document.createElement("div");
-        cell.className = "cell" + (sw ? " fav" : "");
-        if (sw) {
-          cell.dataset.slug = sw.slug;
-          cell.style.setProperty("--cell-color", sw.accent);
-          cell.title = `${sw.pos} · ${sw.name}`;
-          cell.addEventListener("mouseenter", () => {
-            $gridHover.textContent = `${sw.pos} ${sw.name}`;
-          });
-          cell.addEventListener("mouseleave", () => {
-            const act = getActive();
-            $gridHover.textContent = act ? `${act.pos} ${act.name}` : "click a lit key";
-          });
-          cell.addEventListener("click", () => selectSwitch(sw.slug, { autoplay: true }));
-        }
-        $testerGrid.appendChild(cell);
-      }
-    }
-    renderGridActive();
+  function buildPodium() {
+    $podium.innerHTML = "";
+    switches
+      .slice()
+      .sort((a, b) => a.rank - b.rank)
+      .forEach(sw => {
+        const row = document.createElement("button");
+        row.className = "podium-row";
+        row.type = "button";
+        row.dataset.slug = sw.slug;
+        row.innerHTML = `
+          <span class="podium-rank mono">${sw.rank}</span>
+          <span class="podium-main">
+            <span class="podium-name">${sw.short || sw.name}</span>
+            <span class="podium-sub">${sw.force}</span>
+          </span>
+          <span class="stem-dot" style="background:${sw.accent}"></span>
+        `;
+        row.addEventListener("mouseenter", () => {
+          $gridHover.textContent = `#${sw.rank} ${sw.name}`;
+        });
+        row.addEventListener("mouseleave", renderPodiumActive);
+        row.addEventListener("click", () => selectSwitch(sw.slug, { autoplay: true }));
+        $podium.appendChild(row);
+      });
+    renderPodiumActive();
   }
 
-  function renderGridActive() {
-    $testerGrid.querySelectorAll(".cell.fav").forEach(cell => {
-      cell.classList.toggle("active", cell.dataset.slug === activeSlug);
+  function renderPodiumActive() {
+    $podium.querySelectorAll(".podium-row").forEach(row => {
+      row.classList.toggle("active", row.dataset.slug === activeSlug);
     });
     const act = getActive();
-    $gridHover.textContent = act ? `${act.pos} ${act.name}` : "click a lit key";
+    $gridHover.textContent = act ? `#${act.rank} ${act.name}` : "click a rank";
   }
 
   function renderCardsActive() {
@@ -1056,20 +1163,18 @@
     const list = visibleSwitches();
     $cards.innerHTML = "";
     if (!list.length) {
-      $cards.innerHTML = `<div style="color:var(--muted);padding:16px 4px;font-size:13.5px;">No starred switches yet — click ☆ on any switch to shortlist it.</div>`;
+      $cards.innerHTML = `<div class="empty">No starred switches yet — click ☆ on any switch to shortlist it.</div>`;
       return;
     }
 
-    list.forEach((sw, i) => {
+    list.forEach(sw => {
       const card = document.createElement("div");
       card.className = "card" + (sw.slug === activeSlug ? " active" : "");
       card.dataset.slug = sw.slug;
 
       const isStarred = starred.has(sw.slug);
       const isThisPlaying = sw.slug === activeSlug && isPlaying;
-      const mechClass = sw.mechanism === "click bar" ? "bar" : "jacket";
 
-      // Downsample 72 bars to 36 mini sparkline bars
       const sparkHtml = [];
       for (let k = 0; k < sw.waveform.length; k += 2) {
         const v = (sw.waveform[k] + (sw.waveform[k + 1] || sw.waveform[k])) / 2;
@@ -1079,7 +1184,7 @@
       card.innerHTML = `
         <div class="card-top">
           <div class="card-left">
-            <span class="pos-pill mono">${sw.pos}</span>
+            <span class="rank-badge">#${sw.rank}</span>
             <span class="stem-dot" style="background:${sw.accent}"></span>
             <span class="card-name">${sw.name}</span>
           </div>
@@ -1089,14 +1194,12 @@
           </div>
         </div>
         <div class="card-specs">
-          <span class="mech-tag ${mechClass}">${sw.mechanism}</span>
-          <span>${sw.force}</span>
-          <span>${sw.pre_travel} / ${sw.total_travel}</span>
-          <span>${sw.pins}</span>
+          ${sw.specs.map(s => `<span class="spec-chip">${s}</span>`).join("")}
         </div>
+        <p class="card-profile">${sw.profile}</p>
         <div class="card-spark">${sparkHtml.join("")}</div>
         <div class="card-foot">
-          <span>${sw.recording}</span>
+          <span class="rec">${sw.recording}</span>
           <a href="${sw.source_url}" target="_blank" rel="noopener">source ↗</a>
         </div>
       `;
@@ -1116,7 +1219,7 @@
     updateProgressUI();
   }
 
-  // Event listeners
+  // Controls
   $playBtn.addEventListener("click", togglePlay);
   $prevBtn.addEventListener("click", () => stepSwitch(-1));
   $nextBtn.addEventListener("click", () => stepSwitch(1));
@@ -1160,7 +1263,6 @@
     }
   });
 
-  // Live typing input triggers real isolated keystrokes!
   $typeInput.addEventListener("focus", () => {
     const sw = getActive();
     if (sw) loadSprite(sw);
@@ -1171,7 +1273,6 @@
     if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"].includes(e.key)) return;
     if (isPlaying) pauseAudio();
     triggerKeystroke(getActive());
-    // Flash one of the visual keycaps subtly
     const btns = document.querySelectorAll(".keycap-btn");
     const btn = btns[Math.abs(e.key.charCodeAt(0)) % btns.length];
     if (btn) {
@@ -1187,7 +1288,7 @@
     });
   });
 
-  // Filters & Sorting
+  // Filters & sorting
   document.querySelectorAll("#filters [data-filter]").forEach(btn => {
     btn.addEventListener("click", () => {
       currentFilter = btn.dataset.filter;
@@ -1204,8 +1305,7 @@
     });
   });
 
-  // Global keyboard shortcuts (when not typing in the test input)
-  const NUM_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"];
+  // Global shortcuts (when not typing in the test input)
   document.addEventListener("keydown", (e) => {
     if (document.activeElement === $typeInput) {
       if (e.key === "Escape") $typeInput.blur();
@@ -1226,11 +1326,9 @@
     } else if (e.key.toLowerCase() === "f") {
       const sw = getActive();
       if (sw) toggleStar(sw.slug);
-    } else {
-      const nIdx = NUM_KEYS.indexOf(e.key);
-      if (nIdx >= 0 && switches[nIdx]) {
-        selectSwitch(switches[nIdx].slug, { autoplay: true });
-      }
+    } else if (["1", "2", "3", "4"].includes(e.key)) {
+      const sw = switches.find(s => s.rank === Number(e.key));
+      if (sw) selectSwitch(sw.slug, { autoplay: true });
     }
   });
 
@@ -1243,7 +1341,7 @@
         activeSlug = switches[0].slug;
       }
       saveStars();
-      buildTesterGrid();
+      buildPodium();
       selectSwitch(activeSlug, { autoplay: false });
       renderCards();
     });
