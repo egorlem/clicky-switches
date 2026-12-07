@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keychron 100 V2 — 11 Clicky Switches</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='6' fill='%2318181b' stroke='%2360a5fa' stroke-width='2.5'/><rect x='11' y='11' width='10' height='10' rx='2' fill='%2360a5fa'/></svg>">
+<style>
+  :root {
+    --bg: #0c0d10;
+    --surface: #14161c;
+    --surface-2: #1b1e27;
+    --border: #262a36;
+    --border-strong: #3a4052;
+    --text: #eef0f6;
+    --muted: #8b92a8;
+    --accent: #6ea8ff;
+    --accent-soft: rgba(110, 168, 255, 0.14);
+    --bar: #34d399;
+    --jacket: #60a5fa;
+    --star: #fbbf24;
+    --shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f5f8;
+      --surface: #ffffff;
+      --surface-2: #eef0f5;
+      --border: #dcdfe8;
+      --border-strong: #b6bccd;
+      --text: #141720;
+      --muted: #5d6478;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --bar: #059669;
+      --jacket: #2563eb;
+      --star: #d97706;
+      --shadow: 0 2px 0 rgba(20, 23, 32, 0.08);
+      color-scheme: light;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-bottom: 24px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .badge-sku {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  /* Hero Deck: Active Player + 10x10 Tester Grid */
+  .deck {
+    display: grid;
+    grid-template-columns: 1fr 224px;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 760px) {
+    .deck {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+
+  .active-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+  }
+
+  .active-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .pos-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .stem-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    flex: none;
+  }
+
+  .active-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .mech-tag {
+    font-size: 11.5px;
+    font-weight: 550;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .mech-tag.bar {
+    color: var(--bar);
+    border-color: color-mix(in srgb, var(--bar) 35%, transparent);
+    background: color-mix(in srgb, var(--bar) 10%, transparent);
+  }
+
+  .mech-tag.jacket {
+    color: var(--jacket);
+    border-color: color-mix(in srgb, var(--jacket) 35%, transparent);
+    background: color-mix(in srgb, var(--jacket) 10%, transparent);
+  }
+
+  .active-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .active-meta a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .active-meta a:hover {
+    text-decoration: underline;
+  }
+
+  /* Player controls & Waveform */
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .play-btn {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    transition: opacity 0.12s, transform 0.08s;
+  }
+
+  .play-btn:hover { opacity: 0.92; }
+  .play-btn:active { transform: translateY(1px); }
+
+  .wave-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .waveform {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    padding: 4px 0;
+    user-select: none;
+  }
+
+  .waveform .bar {
+    flex: 1;
+    min-width: 2px;
+    border-radius: 2px;
+    background: var(--border-strong);
+    transition: background-color 0.08s;
+  }
+
+  .waveform .bar.played {
+    background: var(--accent);
+  }
+
+  .wave-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip-btn {
+    font: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s, background-color 0.12s;
+  }
+
+  .chip-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .chip-btn.on {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .star-btn {
+    font: inherit;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .star-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .star-btn.starred { color: var(--star); border-color: color-mix(in srgb, var(--star) 50%, var(--border)); }
+
+  /* Interactive Type-to-Test Playground */
+  .type-box {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+
+  .type-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .type-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .type-input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    outline: none;
+  }
+
+  .type-input:focus {
+    border-color: var(--accent);
+  }
+
+  .tap-keys {
+    display: flex;
+    gap: 5px;
+    flex: none;
+  }
+
+  .keycap-btn {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 3px;
+    border-radius: 8px;
+    padding: 0 12px;
+    min-width: 38px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.04s, border-bottom-width 0.04s, background-color 0.06s;
+  }
+
+  .keycap-btn:active,
+  .keycap-btn.pressed {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  /* 10x10 Physical Tester Grid */
+  .grid-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px 16px;
+  }
+
+  .grid-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .tester-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 192px;
+    margin: 0 auto;
+  }
+
+  .cell {
+    border-radius: 3px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .cell.fav {
+    cursor: pointer;
+    border-color: var(--border-strong);
+    background: var(--border);
+  }
+
+  .cell.fav::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 2px;
+    background: var(--cell-color, var(--accent));
+    opacity: 0.85;
+  }
+
+  .cell.fav:hover {
+    border-color: var(--text);
+  }
+
+  .cell.fav.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+
+  .cell.fav.active::after {
+    opacity: 1;
+  }
+
+  .grid-foot {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 16px;
+  }
+
+  /* Filter & Sort Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Switch Cards Grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .tap-keys {
+      display: none;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+
+  .card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .card.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .card-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
+
+  .mini-play {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .card.active .mini-play {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .mini-star {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .mini-star:hover { color: var(--text); background: var(--surface-2); }
+  .mini-star.starred { color: var(--star); }
+
+  .card-specs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .card-spark {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 1.5px;
+    opacity: 0.72;
+  }
+
+  .card.active .card-spark {
+    opacity: 1;
+  }
+
+  .card-spark span {
+    flex: 1;
+    border-radius: 1.5px;
+    background: var(--border-strong);
+  }
+
+  .card.active .card-spark span.played {
+    background: var(--accent);
+  }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .card-foot a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .card-foot a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  kbd {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Keychron 100 V2 — My 11 Clicky Switches</h1>
+      <p>Verified keyboard typing clips &amp; live single-keystroke samples, loudness-matched for A/B listening.</p>
+    </div>
+    <span class="badge-sku mono">SKU Z161 · 11/100</span>
+  </header>
+
+  <section class="deck">
+    <div class="panel">
+      <div class="active-top">
+        <div>
+          <div class="active-title-row">
+            <span class="pos-pill mono" id="active-pos">—</span>
+            <span class="stem-dot" id="active-dot"></span>
+            <h2 class="active-name" id="active-name">Loading…</h2>
+            <span class="mech-tag" id="active-mech"></span>
+          </div>
+          <div class="active-meta" id="active-meta"></div>
+        </div>
+        <button class="star-btn" id="active-star" type="button" title="Star switch (F)">☆</button>
+      </div>
+
+      <div class="player-row">
+        <button class="play-btn" id="play-btn" type="button" aria-label="Play or pause typing sound">▶</button>
+        <div class="wave-wrap">
+          <div class="waveform" id="waveform" title="Click to seek"></div>
+          <div class="wave-foot">
+            <span class="mono" id="time-label">0:00 / 0:12</span>
+            <div class="ctrl-group">
+              <button class="chip-btn on" id="loop-btn" type="button" title="Toggle loop (L)">loop: on</button>
+              <button class="chip-btn" id="prev-btn" type="button" title="Previous switch (↑)">← prev</button>
+              <button class="chip-btn" id="next-btn" type="button" title="Next switch (↓)">next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="type-box">
+        <div class="type-head">
+          <span>Type here to trigger real isolated keystrokes from this switch</span>
+          <span class="mono" id="sprite-status">ready</span>
+        </div>
+        <div class="type-input-row">
+          <input class="type-input" id="type-input" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="Type anything here to hear individual clicks…">
+          <div class="tap-keys">
+            <button class="keycap-btn" data-key="tap1" type="button">A</button>
+            <button class="keycap-btn" data-key="tap2" type="button">S</button>
+            <button class="keycap-btn" data-key="tap3" type="button">D</button>
+            <button class="keycap-btn" data-key="tap4" type="button">F</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel grid-panel">
+      <div class="grid-head">
+        <span class="mono">Z161 10×10</span>
+        <span id="grid-count">11 picks</span>
+      </div>
+      <div class="tester-grid" id="tester-grid" aria-label="Keychron 100 tester grid"></div>
+      <div class="grid-foot mono" id="grid-hover">click a lit key</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <div class="filter-pills" id="filters">
+        <button class="chip-btn on" data-filter="all" type="button">all (11)</button>
+        <button class="chip-btn" data-filter="click bar" type="button">click bar (5)</button>
+        <button class="chip-btn" data-filter="click jacket" type="button">click jacket (6)</button>
+        <button class="chip-btn" data-filter="starred" type="button">starred (<span id="star-count">0</span>)</button>
+      </div>
+      <div class="ctrl-group">
+        <button class="chip-btn on" data-sort="pos" type="button">sort: tester grid</button>
+        <button class="chip-btn" data-sort="force" type="button">sort: light → heavy</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <footer>
+    <div>
+      Shortcuts: <kbd>Space</kbd> play/pause · <kbd>↑</kbd><kbd>↓</kbd> switch · <kbd>1</kbd>–<kbd>9</kbd> <kbd>0</kbd> <kbd>-</kbd> jump · <kbd>L</kbd> loop · <kbd>F</kbd> star
+    </div>
+    <div>
+      Audio extracted via <span class="mono">yt2mp3.py</span> · normalized to −25 LUFS
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const STORAGE_STARS = "keychron_clickies_stars_v1";
+  const STORAGE_ACTIVE = "keychron_clickies_active_v1";
+
+  let switches = [];
+  let activeSlug = localStorage.getItem(STORAGE_ACTIVE) || "";
+  let starred = new Set(JSON.parse(localStorage.getItem(STORAGE_STARS) || "[]"));
+  let currentFilter = "all";
+  let currentSort = "pos";
+  let loopEnabled = true;
+
+  // HTML5 Audio for continuous 12s typing clips
+  const audio = new Audio();
+  audio.preload = "auto";
+  audio.loop = true;
+  let isPlaying = false;
+  let rafId = null;
+
+  // Web Audio API for ultra-low-latency isolated keystroke sprites
+  let audioCtx = null;
+  const spriteCache = new Map();
+  const spriteLoading = new Map();
+  let lastHitIdx = -1;
+
+  // DOM refs
+  const $pos = document.getElementById("active-pos");
+  const $dot = document.getElementById("active-dot");
+  const $name = document.getElementById("active-name");
+  const $mech = document.getElementById("active-mech");
+  const $meta = document.getElementById("active-meta");
+  const $activeStar = document.getElementById("active-star");
+  const $playBtn = document.getElementById("play-btn");
+  const $waveform = document.getElementById("waveform");
+  const $timeLabel = document.getElementById("time-label");
+  const $loopBtn = document.getElementById("loop-btn");
+  const $prevBtn = document.getElementById("prev-btn");
+  const $nextBtn = document.getElementById("next-btn");
+  const $typeInput = document.getElementById("type-input");
+  const $spriteStatus = document.getElementById("sprite-status");
+  const $testerGrid = document.getElementById("tester-grid");
+  const $gridHover = document.getElementById("grid-hover");
+  const $cards = document.getElementById("cards");
+  const $starCount = document.getElementById("star-count");
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) sec = 0;
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function getActive() {
+    return switches.find(s => s.slug === activeSlug) || switches[0];
+  }
+
+  function visibleSwitches() {
+    let list = switches.filter(sw => {
+      if (currentFilter === "all") return true;
+      if (currentFilter === "starred") return starred.has(sw.slug);
+      return sw.mechanism === currentFilter;
+    });
+    if (currentSort === "force") {
+      list = [...list].sort((a, b) => a.force_gf - b.force_gf || a.pos.localeCompare(b.pos, undefined, { numeric: true }));
+    }
+    return list;
+  }
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  async function loadSprite(sw) {
+    if (spriteCache.has(sw.slug)) return spriteCache.get(sw.slug);
+    if (spriteLoading.has(sw.slug)) return spriteLoading.get(sw.slug);
+    if (getActive()?.slug === sw.slug) $spriteStatus.textContent = "loading clicks…";
+    const p = fetch(sw.key_sprite)
+      .then(r => r.arrayBuffer())
+      .then(buf => ensureAudioCtx().decodeAudioData(buf))
+      .then(decoded => {
+        spriteCache.set(sw.slug, decoded);
+        spriteLoading.delete(sw.slug);
+        if (getActive()?.slug === sw.slug) $spriteStatus.textContent = `${sw.key_hits} real clicks loaded`;
+        return decoded;
+      })
+      .catch(() => {
+        spriteLoading.delete(sw.slug);
+        if (getActive()?.slug === sw.slug) $spriteStatus.textContent = "tap to enable audio";
+        return null;
+      });
+    spriteLoading.set(sw.slug, p);
+    return p;
+  }
+
+  async function triggerKeystroke(sw) {
+    if (!sw) return;
+    const ctx = ensureAudioCtx();
+    let buffer = spriteCache.get(sw.slug);
+    if (!buffer) {
+      buffer = await loadSprite(sw);
+      if (!buffer) return;
+    }
+    const n = sw.key_hits || 5;
+    let idx = Math.floor(Math.random() * n);
+    if (n > 1 && idx === lastHitIdx) idx = (idx + 1) % n;
+    lastHitIdx = idx;
+
+    const slotSec = (sw.key_slot_ms || 160) / 1000;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    // Tiny ±2% playback-rate humanization keeps rapid typing from sounding robotic
+    src.playbackRate.value = 0.985 + Math.random() * 0.03;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.82 + Math.random() * 0.18;
+    src.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(0, idx * slotSec, slotSec);
+  }
+
+  function saveStars() {
+    localStorage.setItem(STORAGE_STARS, JSON.stringify([...starred]));
+    $starCount.textContent = starred.size;
+  }
+
+  function toggleStar(slug) {
+    if (starred.has(slug)) starred.delete(slug);
+    else starred.add(slug);
+    saveStars();
+    renderActiveHeader();
+    renderCards();
+  }
+
+  function renderActiveHeader() {
+    const sw = getActive();
+    if (!sw) return;
+    $pos.textContent = sw.pos;
+    $dot.style.background = sw.accent;
+    $name.textContent = sw.name;
+    $mech.textContent = sw.mechanism;
+    $mech.className = "mech-tag " + (sw.mechanism === "click bar" ? "bar" : "jacket");
+    $meta.innerHTML = [
+      `<span>${sw.force}</span>`,
+      `<span>${sw.pre_travel} / ${sw.total_travel}</span>`,
+      `<span>${sw.pins}</span>`,
+      `<span>${sw.recording}</span>`,
+      `<a href="${sw.source_url}" target="_blank" rel="noopener">YouTube source ↗</a>`
+    ].join(" · ");
+    const isStarred = starred.has(sw.slug);
+    $activeStar.textContent = isStarred ? "★" : "☆";
+    $activeStar.classList.toggle("starred", isStarred);
+
+    // Build 72-bar waveform
+    $waveform.innerHTML = "";
+    sw.waveform.forEach((amp, i) => {
+      const b = document.createElement("div");
+      b.className = "bar";
+      b.style.height = `${Math.max(12, Math.round(amp * 100))}%`;
+      b.dataset.idx = i;
+      $waveform.appendChild(b);
+    });
+    updateProgressUI();
+
+    if (spriteCache.has(sw.slug)) {
+      $spriteStatus.textContent = `${sw.key_hits} real clicks ready`;
+    } else {
+      $spriteStatus.textContent = "type or tap a key";
+    }
+  }
+
+  function updateProgressUI() {
+    const sw = getActive();
+    const dur = (audio.duration && Number.isFinite(audio.duration)) ? audio.duration : (sw ? sw.typing_duration : 12);
+    const cur = audio.currentTime || 0;
+    const frac = dur > 0 ? Math.min(1, cur / dur) : 0;
+    $timeLabel.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+
+    const bars = $waveform.children;
+    const cutoff = Math.floor(frac * bars.length);
+    for (let i = 0; i < bars.length; i++) {
+      bars[i].classList.toggle("played", i < cutoff);
+    }
+
+    // Update active card sparkline progress too
+    const activeCard = $cards.querySelector(".card.active");
+    if (activeCard) {
+      const sparkBars = activeCard.querySelectorAll(".card-spark span");
+      const sc = Math.floor(frac * sparkBars.length);
+      for (let i = 0; i < sparkBars.length; i++) {
+        sparkBars[i].classList.toggle("played", i < sc);
+      }
+    }
+  }
+
+  function tick() {
+    updateProgressUI();
+    if (isPlaying) rafId = requestAnimationFrame(tick);
+  }
+
+  function updatePlayIcons() {
+    $playBtn.textContent = isPlaying ? "❚❚" : "▶";
+    $cards.querySelectorAll(".card").forEach(card => {
+      const isThis = card.dataset.slug === activeSlug;
+      const btn = card.querySelector(".mini-play");
+      if (btn) btn.textContent = (isThis && isPlaying) ? "❚❚" : "▶";
+    });
+  }
+
+  function playActive() {
+    const sw = getActive();
+    if (!sw) return;
+    if (audio.dataset.slug !== sw.slug) {
+      audio.src = sw.typing_audio;
+      audio.dataset.slug = sw.slug;
+      audio.currentTime = 0;
+    }
+    audio.loop = loopEnabled;
+    audio.play().then(() => {
+      isPlaying = true;
+      updatePlayIcons();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+    }).catch(() => {});
+  }
+
+  function pauseAudio() {
+    audio.pause();
+    isPlaying = false;
+    cancelAnimationFrame(rafId);
+    updatePlayIcons();
+    updateProgressUI();
+  }
+
+  function togglePlay() {
+    if (isPlaying) pauseAudio();
+    else playActive();
+  }
+
+  function selectSwitch(slug, { autoplay = false } = {}) {
+    const sw = switches.find(s => s.slug === slug);
+    if (!sw) return;
+    const same = (slug === activeSlug);
+    activeSlug = slug;
+    localStorage.setItem(STORAGE_ACTIVE, slug);
+
+    if (!same) {
+      audio.src = sw.typing_audio;
+      audio.dataset.slug = sw.slug;
+      audio.currentTime = 0;
+    }
+    renderActiveHeader();
+    renderGridActive();
+    renderCardsActive();
+
+    if (audioCtx) loadSprite(sw);
+
+    if (autoplay) {
+      if (same && isPlaying) pauseAudio();
+      else playActive();
+    } else if (isPlaying && !same) {
+      playActive();
+    } else {
+      updatePlayIcons();
+    }
+  }
+
+  function stepSwitch(delta) {
+    const list = visibleSwitches();
+    if (!list.length) return;
+    const idx = list.findIndex(s => s.slug === activeSlug);
+    const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
+    selectSwitch(list[nextIdx].slug, { autoplay: true });
+  }
+
+  function buildTesterGrid() {
+    $testerGrid.innerHTML = "";
+    const byPos = new Map(switches.map(s => [s.pos, s]));
+    for (let r = 1; r <= 10; r++) {
+      for (let c = 1; c <= 10; c++) {
+        const pos = `${r}-${c}`;
+        const sw = byPos.get(pos);
+        const cell = document.createElement("div");
+        cell.className = "cell" + (sw ? " fav" : "");
+        if (sw) {
+          cell.dataset.slug = sw.slug;
+          cell.style.setProperty("--cell-color", sw.accent);
+          cell.title = `${sw.pos} · ${sw.name}`;
+          cell.addEventListener("mouseenter", () => {
+            $gridHover.textContent = `${sw.pos} ${sw.name}`;
+          });
+          cell.addEventListener("mouseleave", () => {
+            const act = getActive();
+            $gridHover.textContent = act ? `${act.pos} ${act.name}` : "click a lit key";
+          });
+          cell.addEventListener("click", () => selectSwitch(sw.slug, { autoplay: true }));
+        }
+        $testerGrid.appendChild(cell);
+      }
+    }
+    renderGridActive();
+  }
+
+  function renderGridActive() {
+    $testerGrid.querySelectorAll(".cell.fav").forEach(cell => {
+      cell.classList.toggle("active", cell.dataset.slug === activeSlug);
+    });
+    const act = getActive();
+    $gridHover.textContent = act ? `${act.pos} ${act.name}` : "click a lit key";
+  }
+
+  function renderCardsActive() {
+    $cards.querySelectorAll(".card").forEach(card => {
+      const active = card.dataset.slug === activeSlug;
+      card.classList.toggle("active", active);
+      if (!active) {
+        card.querySelectorAll(".card-spark span.played").forEach(s => s.classList.remove("played"));
+      }
+    });
+    updatePlayIcons();
+  }
+
+  function renderCards() {
+    const list = visibleSwitches();
+    $cards.innerHTML = "";
+    if (!list.length) {
+      $cards.innerHTML = `<div style="color:var(--muted);padding:16px 4px;font-size:13.5px;">No starred switches yet — click ☆ on any switch to shortlist it.</div>`;
+      return;
+    }
+
+    list.forEach((sw, i) => {
+      const card = document.createElement("div");
+      card.className = "card" + (sw.slug === activeSlug ? " active" : "");
+      card.dataset.slug = sw.slug;
+
+      const isStarred = starred.has(sw.slug);
+      const isThisPlaying = sw.slug === activeSlug && isPlaying;
+      const mechClass = sw.mechanism === "click bar" ? "bar" : "jacket";
+
+      // Downsample 72 bars to 36 mini sparkline bars
+      const sparkHtml = [];
+      for (let k = 0; k < sw.waveform.length; k += 2) {
+        const v = (sw.waveform[k] + (sw.waveform[k + 1] || sw.waveform[k])) / 2;
+        sparkHtml.push(`<span style="height:${Math.max(18, Math.round(v * 100))}%"></span>`);
+      }
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="card-left">
+            <span class="pos-pill mono">${sw.pos}</span>
+            <span class="stem-dot" style="background:${sw.accent}"></span>
+            <span class="card-name">${sw.name}</span>
+          </div>
+          <div class="card-actions">
+            <button class="mini-star ${isStarred ? "starred" : ""}" type="button" title="Star switch">${isStarred ? "★" : "☆"}</button>
+            <button class="mini-play" type="button" title="Play / Pause">${isThisPlaying ? "❚❚" : "▶"}</button>
+          </div>
+        </div>
+        <div class="card-specs">
+          <span class="mech-tag ${mechClass}">${sw.mechanism}</span>
+          <span>${sw.force}</span>
+          <span>${sw.pre_travel} / ${sw.total_travel}</span>
+          <span>${sw.pins}</span>
+        </div>
+        <div class="card-spark">${sparkHtml.join("")}</div>
+        <div class="card-foot">
+          <span>${sw.recording}</span>
+          <a href="${sw.source_url}" target="_blank" rel="noopener">source ↗</a>
+        </div>
+      `;
+
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        if (e.target.closest(".mini-star")) {
+          e.stopPropagation();
+          toggleStar(sw.slug);
+          return;
+        }
+        selectSwitch(sw.slug, { autoplay: true });
+      });
+
+      $cards.appendChild(card);
+    });
+    updateProgressUI();
+  }
+
+  // Event listeners
+  $playBtn.addEventListener("click", togglePlay);
+  $prevBtn.addEventListener("click", () => stepSwitch(-1));
+  $nextBtn.addEventListener("click", () => stepSwitch(1));
+  $activeStar.addEventListener("click", () => {
+    const sw = getActive();
+    if (sw) toggleStar(sw.slug);
+  });
+
+  $loopBtn.addEventListener("click", () => {
+    loopEnabled = !loopEnabled;
+    audio.loop = loopEnabled;
+    $loopBtn.classList.toggle("on", loopEnabled);
+    $loopBtn.textContent = loopEnabled ? "loop: on" : "loop: off";
+  });
+
+  $waveform.addEventListener("click", (e) => {
+    const rect = $waveform.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const sw = getActive();
+    if (!sw) return;
+    if (audio.dataset.slug !== sw.slug) {
+      audio.src = sw.typing_audio;
+      audio.dataset.slug = sw.slug;
+    }
+    const seek = () => {
+      const dur = Number.isFinite(audio.duration) ? audio.duration : sw.typing_duration;
+      audio.currentTime = frac * dur;
+      updateProgressUI();
+      if (!isPlaying) playActive();
+    };
+    if (audio.readyState >= 1) seek();
+    else audio.addEventListener("loadedmetadata", seek, { once: true });
+  });
+
+  audio.addEventListener("ended", () => {
+    if (!loopEnabled) {
+      isPlaying = false;
+      cancelAnimationFrame(rafId);
+      updatePlayIcons();
+      updateProgressUI();
+    }
+  });
+
+  // Live typing input triggers real isolated keystrokes!
+  $typeInput.addEventListener("focus", () => {
+    const sw = getActive();
+    if (sw) loadSprite(sw);
+  });
+
+  $typeInput.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab", "Escape"].includes(e.key)) return;
+    if (isPlaying) pauseAudio();
+    triggerKeystroke(getActive());
+    // Flash one of the visual keycaps subtly
+    const btns = document.querySelectorAll(".keycap-btn");
+    const btn = btns[Math.abs(e.key.charCodeAt(0)) % btns.length];
+    if (btn) {
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 90);
+    }
+  });
+
+  document.querySelectorAll(".keycap-btn").forEach(btn => {
+    btn.addEventListener("pointerdown", () => {
+      if (isPlaying) pauseAudio();
+      triggerKeystroke(getActive());
+    });
+  });
+
+  // Filters & Sorting
+  document.querySelectorAll("#filters [data-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll("#filters [data-filter]").forEach(b => b.classList.toggle("on", b === btn));
+      renderCards();
+    });
+  });
+
+  document.querySelectorAll("[data-sort]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentSort = btn.dataset.sort;
+      document.querySelectorAll("[data-sort]").forEach(b => b.classList.toggle("on", b === btn));
+      renderCards();
+    });
+  });
+
+  // Global keyboard shortcuts (when not typing in the test input)
+  const NUM_KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"];
+  document.addEventListener("keydown", (e) => {
+    if (document.activeElement === $typeInput) {
+      if (e.key === "Escape") $typeInput.blur();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePlay();
+    } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      stepSwitch(1);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      stepSwitch(-1);
+    } else if (e.key.toLowerCase() === "l") {
+      $loopBtn.click();
+    } else if (e.key.toLowerCase() === "f") {
+      const sw = getActive();
+      if (sw) toggleStar(sw.slug);
+    } else {
+      const nIdx = NUM_KEYS.indexOf(e.key);
+      if (nIdx >= 0 && switches[nIdx]) {
+        selectSwitch(switches[nIdx].slug, { autoplay: true });
+      }
+    }
+  });
+
+  // Boot
+  fetch("audio/manifest.json")
+    .then(r => r.json())
+    .then(data => {
+      switches = data;
+      if (!switches.some(s => s.slug === activeSlug)) {
+        activeSlug = switches[0].slug;
+      }
+      saveStars();
+      buildTesterGrid();
+      selectSwitch(activeSlug, { autoplay: false });
+      renderCards();
+    });
+})();
+</script>
+</body>
+</html>
